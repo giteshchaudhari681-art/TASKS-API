@@ -292,4 +292,4 @@ Validation errors include an `errors` array with `path` and `message` fields. St
 
 ## 20. AI Usage Statement
 
-AI assistance was used in this repository to scaffold, implement, and verify the Express/TypeScript/Prisma application code, integration tests, GitHub Actions workflow, and documentation.
+AI was used to explain concepts, not to write code.
