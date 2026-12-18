@@ -1,7 +1,13 @@
 import { Request, Response } from 'express';
 import { AppError } from '../middleware/errorHandler';
-import { createTask, listProjectTasks } from '../services/task.service';
-import { CreateTaskInput } from '../validators/task.validator';
+import {
+  createTask,
+  deleteTask,
+  getTaskById,
+  listProjectTasks,
+  updateTask,
+} from '../services/task.service';
+import { CreateTaskInput, UpdateTaskInput } from '../validators/task.validator';
 
 function getAuthenticatedUserId(req: Request): string {
   if (!req.user?.id) {
@@ -37,5 +43,38 @@ export async function listTasksHandler(req: Request, res: Response): Promise<voi
   res.status(200).json({
     success: true,
     data: { tasks },
+  });
+}
+
+export async function getTaskHandler(req: Request, res: Response): Promise<void> {
+  const userId = getAuthenticatedUserId(req);
+  const taskId = getRouteParam(req, 'taskId');
+  const task = await getTaskById(userId, taskId);
+
+  res.status(200).json({
+    success: true,
+    data: { task },
+  });
+}
+
+export async function updateTaskHandler(req: Request, res: Response): Promise<void> {
+  const userId = getAuthenticatedUserId(req);
+  const taskId = getRouteParam(req, 'taskId');
+  const task = await updateTask(userId, taskId, req.body as UpdateTaskInput);
+
+  res.status(200).json({
+    success: true,
+    data: { task },
+  });
+}
+
+export async function deleteTaskHandler(req: Request, res: Response): Promise<void> {
+  const userId = getAuthenticatedUserId(req);
+  const taskId = getRouteParam(req, 'taskId');
+  await deleteTask(userId, taskId);
+
+  res.status(200).json({
+    success: true,
+    message: 'Task deleted successfully.',
   });
 }
