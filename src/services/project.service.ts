@@ -51,3 +51,29 @@ export async function createProject(userId: string, input: CreateProjectInput) {
     };
   });
 }
+
+export async function listUserProjects(userId: string) {
+  const memberships = await prisma.projectMember.findMany({
+    where: { userId },
+    include: {
+      project: true,
+    },
+    orderBy: {
+      createdAt: 'desc',
+    },
+  });
+
+  return memberships.map((m) => ({
+    ...m.project,
+    role: m.role,
+  }));
+}
+
+export async function getProjectById(userId: string, projectId: string) {
+  const { project, membership } = await assertProjectMember(userId, projectId);
+
+  return {
+    ...project,
+    role: membership.role,
+  };
+}
