@@ -1,7 +1,12 @@
 import { Request, Response } from 'express';
 import { AppError } from '../middleware/errorHandler';
-import { createProject, getProjectById, listUserProjects } from '../services/project.service';
-import { CreateProjectInput } from '../validators/project.validator';
+import {
+  createProject,
+  getProjectById,
+  listUserProjects,
+  updateProject,
+} from '../services/project.service';
+import { CreateProjectInput, UpdateProjectInput } from '../validators/project.validator';
 
 function getAuthenticatedUserId(req: Request): string {
   if (!req.user?.id) {
@@ -42,6 +47,17 @@ export async function getProjectHandler(req: Request, res: Response): Promise<vo
   const userId = getAuthenticatedUserId(req);
   const projectId = getRouteParam(req, 'projectId');
   const project = await getProjectById(userId, projectId);
+
+  res.status(200).json({
+    success: true,
+    data: { project },
+  });
+}
+
+export async function updateProjectHandler(req: Request, res: Response): Promise<void> {
+  const userId = getAuthenticatedUserId(req);
+  const projectId = getRouteParam(req, 'projectId');
+  const project = await updateProject(userId, projectId, req.body as UpdateProjectInput);
 
   res.status(200).json({
     success: true,

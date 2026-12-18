@@ -1,7 +1,7 @@
 import { ProjectRole } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { AppError } from '../middleware/errorHandler';
-import { CreateProjectInput } from '../validators/project.validator';
+import { CreateProjectInput, UpdateProjectInput } from '../validators/project.validator';
 
 export async function assertProjectMember(userId: string, projectId: string) {
   const project = await prisma.project.findUnique({
@@ -74,6 +74,27 @@ export async function getProjectById(userId: string, projectId: string) {
 
   return {
     ...project,
+    role: membership.role,
+  };
+}
+
+export async function updateProject(userId: string, projectId: string, input: UpdateProjectInput) {
+  const { membership } = await assertProjectMember(userId, projectId);
+
+  if (membership.role !== ProjectRole.OWNER && membership.role !== ProjectRole.ADMIN) {
+    throw new AppError(403, 'You are not allowed to update this project.');
+  }
+
+  const updated = await prisma.project.update({
+    where: { id: projectId },
+    data: {
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+    },
+  });
+
+  return {
+    ...updated,
     role: membership.role,
   };
 }
