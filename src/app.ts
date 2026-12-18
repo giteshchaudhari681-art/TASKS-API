@@ -1,5 +1,6 @@
 import express from 'express';
 import { errorHandler } from './middleware/errorHandler';
+import { authRouter } from './routes/auth.routes';
 
 export const app = express();
 
@@ -11,6 +12,8 @@ app.get('/health', (_req, res) => {
     status: 'ok',
   });
 });
+
+app.use('/api/auth', authRouter);
 
 app.use((_req, res) => {
   res.status(404).json({
