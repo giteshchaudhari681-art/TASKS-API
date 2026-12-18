@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createProjectHandler,
+  deleteProjectHandler,
   getProjectHandler,
   listProjectsHandler,
   updateProjectHandler,
@@ -17,3 +18,4 @@ projectRouter.post('/', validateBody(createProjectSchema), createProjectHandler)
 projectRouter.get('/', listProjectsHandler);
 projectRouter.get('/:projectId', getProjectHandler);
 projectRouter.patch('/:projectId', validateBody(updateProjectSchema), updateProjectHandler);
+projectRouter.delete('/:projectId', deleteProjectHandler);

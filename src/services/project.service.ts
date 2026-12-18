@@ -98,3 +98,32 @@ export async function updateProject(userId: string, projectId: string, input: Up
     role: membership.role,
   };
 }
+
+export async function deleteProject(userId: string, projectId: string) {
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: { id: true },
+  });
+
+  if (!project) {
+    throw new AppError(404, 'Project not found.');
+  }
+
+  const membership = await prisma.projectMember.findUnique({
+    where: {
+      userId_projectId: {
+        userId,
+        projectId,
+      },
+    },
+    select: { role: true },
+  });
+
+  if (!membership || membership.role !== ProjectRole.OWNER) {
+    throw new AppError(403, 'You are not allowed to delete this project.');
+  }
+
+  await prisma.project.delete({
+    where: { id: projectId },
+  });
+}

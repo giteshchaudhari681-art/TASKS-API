@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { AppError } from '../middleware/errorHandler';
 import {
   createProject,
+  deleteProject,
   getProjectById,
   listUserProjects,
   updateProject,
@@ -54,6 +55,17 @@ export async function getProjectHandler(req: Request, res: Response): Promise<vo
   });
 }
 
+export async function deleteProjectHandler(req: Request, res: Response): Promise<void> {
+  const userId = getAuthenticatedUserId(req);
+  const projectId = getRouteParam(req, 'projectId');
+  await deleteProject(userId, projectId);
+
+  res.status(200).json({
+    success: true,
+    message: 'Project deleted successfully.',
+  });
+}
+
 export async function updateProjectHandler(req: Request, res: Response): Promise<void> {
   const userId = getAuthenticatedUserId(req);
   const projectId = getRouteParam(req, 'projectId');
@@ -62,5 +74,16 @@ export async function updateProjectHandler(req: Request, res: Response): Promise
   res.status(200).json({
     success: true,
     data: { project },
+  });
+}
+
+export async function deleteProjectHandler(req: Request, res: Response): Promise<void> {
+  const userId = getAuthenticatedUserId(req);
+  const projectId = getRouteParam(req, 'projectId');
+  await deleteProject(userId, projectId);
+
+  res.status(200).json({
+    success: true,
+    message: 'Project deleted successfully.',
   });
 }
