@@ -55,17 +55,6 @@ export async function getProjectHandler(req: Request, res: Response): Promise<vo
   });
 }
 
-export async function deleteProjectHandler(req: Request, res: Response): Promise<void> {
-  const userId = getAuthenticatedUserId(req);
-  const projectId = getRouteParam(req, 'projectId');
-  await deleteProject(userId, projectId);
-
-  res.status(200).json({
-    success: true,
-    message: 'Project deleted successfully.',
-  });
-}
-
 export async function updateProjectHandler(req: Request, res: Response): Promise<void> {
   const userId = getAuthenticatedUserId(req);
   const projectId = getRouteParam(req, 'projectId');
